@@ -89,12 +89,18 @@
   .wide .credit { right: auto; left: clamp(28px, 5.2vw, 110px); max-width: 36vw; justify-content: flex-start; bottom: calc(var(--foot) + 10px); }
   .wide .panel { left: clamp(28px, 5.2vw, 110px); bottom: calc(var(--foot) + 54px); transform: translate(0, 10px); }
   .wide .panel.open { transform: none; }
+  /* while editing, the greeting moves up so it stays in view above the panel */
+  @media (min-height: 640px) {
+    .wide.editing .card { justify-content: flex-end; padding-bottom: calc(var(--foot) + 350px); }
+    .wide.editing .controls, .wide.editing .sub { display: none; }
+  }
 
   @media (max-width: 620px) {
     .controls { width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .controls button { flex-direction: column; gap: 3px; min-height: 62px; padding: 8px 2px 7px; border-radius: 18px; font-size: clamp(14px, 4vw, 16px); line-height: 1.1; }
   }
   @media (max-width: 560px), (max-height: 480px) { .insp { display: none; } }
+  @media (max-height: 480px) { .wide h1.long { font-size: clamp(30px, min(4.6vw, 10vh), 60px); } .wide .controls { margin-top: 12px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -142,8 +148,19 @@
   function show() {
     const g = greet.value.trim() || DEFAULT;
     $("greeting").textContent = g; $("greeting").classList.toggle("long", g.length > 20);
-    $("signoff").textContent = sign.value.trim();
+    $("signoff").textContent = sign.value.trim(); fit();
   }
+  /* shrink the lettering until its longest word fits, so words are never cut in two */
+  function fit() {
+    const card = document.querySelector(".card"), cs = getComputedStyle(card), room = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    [$("greeting"), $("signoff")].forEach((el) => {
+      el.style.fontSize = ""; el.style.overflowWrap = "normal"; el.style.width = "min-content";
+      const over = el.offsetWidth / Math.max(1, room); el.style.width = "";
+      if (over > 1) el.style.fontSize = Math.max(24, Math.floor(parseFloat(getComputedStyle(el).fontSize) / over * .97)) + "px";
+      el.style.overflowWrap = "";
+    });
+  }
+  ["resize", "globe-layout"].forEach((n) => window.addEventListener(n, fit)); if (document.fonts) document.fonts.ready.then(fit);
   function read() {
     const q = new URLSearchParams(location.hash.slice(1)), get = (k) => (q.get(k) || "").trim().slice(0, greet.maxLength);
     greet.value = get("greeting") || DEFAULT; sign.value = get("from"); show();
@@ -1241,7 +1258,7 @@ function initSnowGlobe() {
   function frame() {
     vw = window.innerWidth; vh = window.innerHeight;
     const wide = vw / vh > 1.18 && vw >= 640;
-    document.body.classList.toggle("wide", wide);
+    if (document.body.classList.contains("wide") !== wide) { document.body.classList.toggle("wide", wide); window.dispatchEvent(new Event("globe-layout")); }
     let x0 = 0, x1 = vw, y0, y1, need = 4.5;
     if (wide) { x0 = vw * .385; x1 = vw; y0 = vh * .045; y1 = vh * .985; need = 5.5; }
     else { y0 = $("head").getBoundingClientRect().bottom + vh * .012; y1 = $("controls").getBoundingClientRect().top - vh * .02; }
@@ -1322,7 +1339,7 @@ function initSnowGlobe() {
 
   const panel = $("panel"), editBtn = $("editBtn");
   function openPanel(open) {
-    panel.classList.toggle("open", open); panel.inert = !open; editBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    panel.classList.toggle("open", open); panel.inert = !open; document.body.classList.toggle("editing", open); editBtn.setAttribute("aria-expanded", open ? "true" : "false");
     if (open) $("greetInput").focus(); else if (panel.contains(document.activeElement)) editBtn.focus();
   }
   openPanel(false);
