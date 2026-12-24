@@ -5,6 +5,9 @@ A sendable Three.js snow globe with its own music. Inside the glass: a log cabin
 Open `index.html` in a browser, or visit the GitHub Pages site:
 https://ngmisl.github.io/snow-globe/
 
+Or on Nostr, as an nsite:
+https://5ajzu6nsms5bbbpy43984z8vn2222xfzjmy9equ070yj27aa5vsnow-globe.nsite.lol/
+
 - Drag to turn, with inertia; scroll or pinch to lean in
 - Tap the globe, press Space or use **Shake it** for a flurry
 - **Morning** / **Nightfall** lighting
