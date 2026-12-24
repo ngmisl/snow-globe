@@ -9,7 +9,7 @@ https://ngmisl.github.io/snow-globe/
 - Tap the globe, press Space or use **Shake it** for a flurry
 - **Morning** / **Nightfall** lighting
 - **Music** starts with your first tap or key press (browsers don't allow it sooner) and remembers if you turn it off
-- Personalize the greeting and sign-off
+- **Personalize** the greeting and sign-off, then **Copy link** and send it: whoever opens it sees your words. They travel after the `#` in the link, so they never reach a server
 
 Single self-contained HTML file, no build step, no network requests.
 
@@ -31,6 +31,8 @@ The notes are plain text in `createMusic()`, one string per bar: `"G2 D3 B3 F#4|
 - Resolution drops automatically if the device can't hold its frame rate, and `prefers-reduced-motion` is respected
 
 ## Credit
+
+Made with ❤️ by [aunova](https://aunova.net).
 
 Inspired by this Instagram reel: https://www.instagram.com/reel/DhQPyrSBIjr/
 
